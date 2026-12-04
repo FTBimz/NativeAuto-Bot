@@ -1,4 +1,4 @@
-[nativeauto_readme.md](https://github.com/user-attachments/files/34809536/nativeauto_readme.md)
+[nativeauto-readme.md](https://github.com/user-attachments/files/34809536/nativeauto_readme.md)
 # NativeAuto Discord Bot
 
 NativeAuto is a multi-purpose Discord bot built with Node.js and Discord.js v14, designed for utility, automation, and comprehensive server management.
