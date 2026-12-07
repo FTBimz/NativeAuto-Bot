@@ -29,20 +29,21 @@
 
 ## Features
 
-- **Server Automation:** Automated welcome/farewell messages, auto-role assignment on member join, and scheduled or event-driven server actions.
-- **Moderation:** Clean and responsive moderation tools including `/ban`, `/unban`, `/kick`, `/mute`, `/unmute`, `/warn`, and `/purge` with structured logging.
-- **Custom Triggers & Auto-Responder:** Instant keyword-based auto-replies and customizable server reaction triggers.
-- **Utilities & Information:** Server statistics, member info, role details, avatar lookup, announcements, and custom embed builders.
-- **Lightweight Architecture:** Pure JavaScript runtime with zero compilation overhead, optimized for low-memory hosting environments.
+- **Support Ticket System:** Create interactive ticket panels with `/ticket setup` and customize existing panels via Message ID using `/ticket settings`.
+- **Search, Maps & Media:** Search the web directly via `/google`, look up places on Google Maps with `/maps`, search and watch videos via `/youtube`, translate text with `/translate`, and check global forecasts using `/weather`.
+- **Giveaway Management:** Full giveaway lifecycle control including `/giveaway start`, `/giveaway edit`, `/giveaway end`, `/giveaway reroll`, and `/giveaway list` (supporting 3 to 10 winners).
+- **Server Announcements & Messaging:** Broadcast and update announcements using `/announcement send` and `/announcement edit`, or send and modify bot messages via `/send` and `/edit`.
+- **Voice Channel Controls:** Manage bot voice presence effortlessly with `/vc run` and `/vc leave`.
+- **Fun, Math & Bot Info:** Built-in simple and scientific `/calculator`, `/8ball`, `/dice`, plus `/help`, `/about`, and `/ping` latency diagnostics.
 
 ---
 
 ## Project Structure
 
-```text
+```
 NativeAuto-Bot/
 ├── data/
-│   └── settings.json
+│   └── tickets.json
 ├── src/
 │   ├── commands/
 │   ├── events/
