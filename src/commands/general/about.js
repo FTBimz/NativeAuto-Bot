@@ -23,7 +23,7 @@ module.exports = {
                 `NativeAuto adalah bot Discord serbaguna berbasis Indonesia yang dirancang untuk membantu pengelolaan server, utilitas, sistem tiket, dan otomatisasi media.\n\n` +
 
                 `**Sosial Media:**\n` +
-                `<:youtube:1566296149592113222> [PremierPro](https://www.youtube.com/@XPremierPro)\n` +
+                `<:youtube:1566296149592113222> [PremierPro](https://www.youtube.com/channel/UCa1P_LAq4FA5OQOW1UFoZ7A)\n` +
                 `<:instagram:1566296145490092082> [@bimamauluta](https://www.instagram.com/bimamauluta?igsh=MW4yYnpyMTlhNnNjbw==)\n` +
                 `<:tiktok:1566296147679518730> [@premier_pro](https://www.tiktok.com/@premier_pro?_r=1&_t=ZS-97wXQhPNoRt)\n` +
                 `<a:discord_animated:1566331794192601150> **Dukungan:** [Fusion Pro](https://discord.gg/AwYnSzUE9P)\n\n` +
