@@ -1,6 +1,6 @@
 {
   "name": "nativeauto-bot",
-  "version": "1.9.5",
+  "version": "2.0.0",
   "description": "Discord Bot Modular untuk NativeAuto",
   "main": "index.js",
   "scripts": {

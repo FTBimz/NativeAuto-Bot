@@ -19,7 +19,7 @@ module.exports = {
             .setTitle('About')
             // Deskripsi Konten Utama
             .setDescription(
-                `**NativeAuto - v1.9.5**\n` +
+                `**NativeAuto - v2.0.0**\n` +
                 `NativeAuto adalah bot Discord serbaguna berbasis Indonesia yang dirancang untuk membantu pengelolaan server, utilitas, sistem tiket, dan otomatisasi media.\n\n` +
 
                 `**Sosial Media:**\n` +
