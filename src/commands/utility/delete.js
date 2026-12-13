@@ -1,4 +1,4 @@
-const { SlashCommandBuilder, EmbedBuilder, PermissionFlagsBits, MessageFlags } = require('discord.js');
+const { SlashCommandBuilder, EmbedBuilder, PermissionFlagsBits, MessageFlags, InteractionContextType } = require('discord.js');
 const config = require('../../config.json');
 
 module.exports = {
@@ -6,6 +6,8 @@ module.exports = {
     data: new SlashCommandBuilder()
         .setName('delete')
         .setDescription('Hapus pesan secara manual menggunakan ID Pesan atau Link Pesan')
+        .setDefaultMemberPermissions(PermissionFlagsBits.ManageMessages)
+        .setContexts(InteractionContextType.Guild, InteractionContextType.BotDM)
         .addStringOption(option =>
             option.setName('id_pesan')
                 .setDescription('ID Pesan atau Link Pesan di channel ini')
@@ -25,7 +27,7 @@ module.exports = {
 
             const isBotMessage = targetMessage.author.id === interaction.client.user.id;
 
-            // Di DM pribadi, bot hanya bisa menghapus pesan miliknya sendiri
+            // 1. Di DM pribadi: bot hanya bisa menghapus pesan miliknya sendiri
             if (!interaction.guild && !isBotMessage) {
                 const dmErrorEmbed = new EmbedBuilder()
                     .setColor(config.errorColor)
@@ -33,15 +35,15 @@ module.exports = {
                 return await interaction.editReply({ embeds: [dmErrorEmbed] });
             }
 
-            // Di dalam server, jika bukan pesan milik bot, cek izin ManageMessages
-            if (interaction.guild && !isBotMessage) {
+            // 2. Di dalam server: wajib Moderator (ManageMessages) untuk SEMUA pesan (termasuk pesan bot)
+            if (interaction.guild) {
                 const userHasPerm = interaction.memberPermissions?.has(PermissionFlagsBits.ManageMessages);
                 const botHasPerm = interaction.guild.members.me?.permissionsIn(channel).has(PermissionFlagsBits.ManageMessages);
 
                 if (!userHasPerm || !botHasPerm) {
                     const permErrorEmbed = new EmbedBuilder()
                         .setColor(config.errorColor)
-                        .setDescription(`${config.emojis.error} **Gagal menghapus pesan**: Kamu dan bot memerlukan izin **Kelola Pesan (Manage Messages)** untuk menghapus pesan milik pengguna lain.`);
+                        .setDescription(`${config.emojis.error} **Gagal menghapus pesan**: Di dalam server, hanya Moderator dengan izin **Kelola Pesan (Manage Messages)** yang dapat menggunakan perintah ini.`);
                     return await interaction.editReply({ embeds: [permErrorEmbed] });
                 }
             }
