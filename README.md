@@ -11,7 +11,7 @@
 
   <!-- Version & Action Badges -->
   <p>
-    <img src="https://img.shields.io/badge/Version-v2.0.0-5865F2?style=flat&logo=github&logoColor=white" height="28" alt="Bot Version" />
+    <img src="https://img.shields.io/badge/Version-v2.1.5-5865F2?style=flat&logo=github&logoColor=white" height="28" alt="Bot Version" />
     <img src="https://img.shields.io/badge/Discord.js-v14-5865F2?style=flat&logo=discord&logoColor=white" height="28" alt="Discord.js v14" />
     <img src="https://img.shields.io/badge/JavaScript-ES2022-F7DF1E?style=flat&logo=javascript&logoColor=black" height="28" alt="JavaScript" />
   </p>
@@ -29,6 +29,7 @@
 
 ## Features
 
+- **Multi-Bot Clone Manager (`/clone-bot`):** Host and manage up to 3 independent cloned bot instances per server from a single setup panel, complete with live status indicators (`online`, `idle`, `dnd`, `invisible`), custom activity states, bio sync, custom embed colors, avatar/banner uploads (`/clone-bot set`), and an interactive slash command selector (`Save & Continue`).
 - **Support Ticket System:** Create interactive ticket panels with `/ticket setup` and customize existing panels via Message ID using `/ticket settings`.
 - **Search, Maps & Media:** Search the web directly via `/google`, look up places on Google Maps with `/maps`, search and watch videos via `/youtube`, translate text with `/translate`, and check global forecasts using `/weather`.
 - **Giveaway Management:** Full giveaway lifecycle control including `/giveaway start`, `/giveaway edit`, `/giveaway end`, `/giveaway reroll`, and `/giveaway list` (supporting 3 to 10 winners).
