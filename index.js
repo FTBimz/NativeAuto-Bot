@@ -1,5 +1,15 @@
 const { Client, GatewayIntentBits, Partials, Collection } = require('discord.js');
 require('dotenv').config();
+
+// Anti-Crash Global (agar bot utama & kloningan tidak ikut mati jika ada error tak terduga)
+process.on('unhandledRejection', (reason) => {
+    console.error('⚠️ [Unhandled Rejection]:', reason);
+});
+
+process.on('uncaughtException', (err) => {
+    console.error('⚠️ [Uncaught Exception]:', err);
+});
+
 const { loadEvents } = require('./src/handlers/eventHandler');
 const { loadCommands } = require('./src/handlers/commandHandler');
 

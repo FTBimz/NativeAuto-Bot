@@ -16,7 +16,7 @@ module.exports = {
             .setColor(config.embedColor)
             .setDescription('Berikut adalah daftar perintah yang tersedia di server ini:')
             .addFields(
-                { name: '<:announcement:1566302218955788341> Utilitas', value: '`/announcement` - Kirim pengumuman (Admin)\n`/send` - Kirim pesan bebas\n`/ticket setup` & `/ticket settings` - Tiket bantuan' },
+                { name: '<:announcement:1566302218955788341> Utilitas', value: '`/announcement` - Kirim pengumuman (Admin)\n`/send` - Kirim pesan bebas\n`/ticket setup` & `/ticket settings` - Tiket bantuan\n`/clone-bot` - Kelola bot kloningan' },
                 { name: '<:giveaway:1566314727301451796> Fun & Interaksi', value: '`/giveaway` - Sistem undian\n`/dice` - Lempar dadu\n`/8ball` - Tanya bola ajaib\n`/vc run` & `/vc leave` - Kontrol Voice' },
                 { name: '<:google:1566296703160549416> Pencarian', value: '`/google` - Cari Google\n`/maps` - Cari alamat\n`/translate` - Terjemahan\n`/youtube` - Cari video\n`/weather` - Cek cuaca' },
                 { name: '<a:yellow_gears:1566314619251851444> Sistem', value: '`/calculator` - Hitung matematika\n`/ping` - Cek jaringan\n`/about` - Info bot' }
