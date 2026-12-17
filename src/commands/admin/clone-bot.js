@@ -20,6 +20,12 @@ const {
     syncCloneProfile
 } = require('../../utils/cloneManager');
 
+const MAX_IMAGE_SIZE = 4 * 1024 * 1024; // 4 MB
+
+function getBotDisplayName(bot) {
+    return bot?.nickname || bot?.username || 'Cloned Bot';
+}
+
 function formatStatusBadge(bot) {
     if (!activeClones.has(bot.id)) return '🔴 Offline (Disconnected)';
     const statusLabels = {
@@ -70,7 +76,7 @@ function formatBotItem(bot, idx, isInGuild) {
         : 'Default';
 
     return (
-        `**${idx + 1}. ${bot.nickname}** (${statusBadge})\n` +
+        `**${idx + 1}. ${getBotDisplayName(bot)}** (${statusBadge})\n` +
         `• **Bio:** ${bot.bio || '-'}\n` +
         `• **Activity:** ${formatActivityDisplay(bot)}\n` +
         `• **Commands Aktif:** ${formatDeployedCommandsDisplay(bot)}\n` +
@@ -205,13 +211,13 @@ module.exports = {
                 .addAttachmentOption((opt) =>
                     opt
                         .setName('avatar')
-                        .setDescription('Unggah file gambar Avatar (PNG/JPG/WEBP/GIF)')
+                        .setDescription('Unggah file gambar Avatar (PNG/JPG/WEBP/GIF, maks. 4 MB)')
                         .setRequired(false)
                 )
                 .addAttachmentOption((opt) =>
                     opt
                         .setName('banner')
-                        .setDescription('Unggah file gambar Banner (PNG/JPG/WEBP/GIF)')
+                        .setDescription('Unggah file gambar Banner (PNG/JPG/WEBP/GIF, maks. 4 MB)')
                         .setRequired(false)
                 )
                 .addStringOption((opt) =>
@@ -229,14 +235,14 @@ module.exports = {
         const focused = interaction.options.getFocused().toLowerCase();
         const clones = getClonesByGuild(interaction.guildId);
         const filtered = clones
-            .filter((b) => b.nickname.toLowerCase().includes(focused))
+            .filter((b) => getBotDisplayName(b).toLowerCase().includes(focused))
             .map((b) => {
                 const actLabel =
                     !b.activityType || b.activityType === 'None' || b.activityType === 'Kosong'
                         ? 'Kosong'
                         : `${b.activityType}: ${b.activityText}`;
                 return {
-                    name: `${b.nickname} (${actLabel})`.slice(0, 100),
+                    name: `${getBotDisplayName(b)} (${actLabel})`.slice(0, 100),
                     value: b.id
                 };
             });
@@ -287,6 +293,9 @@ module.exports = {
                     if (!avatarAttachment.contentType?.startsWith('image/')) {
                         return interaction.editReply({ content: '❌ File **Avatar** harus berupa gambar yang valid.' });
                     }
+                    if (avatarAttachment.size > MAX_IMAGE_SIZE) {
+                        return interaction.editReply({ content: '❌ Ukuran file **Avatar** maksimal **4 MB**.' });
+                    }
                     allClones[targetIndex].avatarDataUri = await imageUrlToDataUri(avatarAttachment.url);
                     allClones[targetIndex].avatarUrl = avatarAttachment.url;
                 }
@@ -294,6 +303,9 @@ module.exports = {
                 if (bannerAttachment) {
                     if (!bannerAttachment.contentType?.startsWith('image/')) {
                         return interaction.editReply({ content: '❌ File **Banner** harus berupa gambar yang valid.' });
+                    }
+                    if (bannerAttachment.size > MAX_IMAGE_SIZE) {
+                        return interaction.editReply({ content: '❌ Ukuran file **Banner** maksimal **4 MB**.' });
                     }
                     allClones[targetIndex].bannerDataUri = await imageUrlToDataUri(bannerAttachment.url);
                     allClones[targetIndex].bannerUrl = bannerAttachment.url;
@@ -311,7 +323,7 @@ module.exports = {
                 }
 
                 return interaction.editReply({
-                    content: `✅ Profil & Bio **${allClones[targetIndex].nickname}** berhasil diperbarui dan disinkronkan ke Discord!`
+                    content: `✅ Profil & Bio **${getBotDisplayName(allClones[targetIndex])}** berhasil diperbarui dan disinkronkan ke Discord!`
                 });
             } catch (err) {
                 return interaction.editReply({

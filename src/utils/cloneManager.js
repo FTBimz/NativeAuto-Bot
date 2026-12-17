@@ -65,6 +65,10 @@ function getAvailableCommandsList(mainClient) {
     return list;
 }
 
+function getBotDisplayName(botData, client = null) {
+    return botData?.nickname || client?.user?.username || botData?.username || 'Bot';
+}
+
 function applyClonePresence(client, botData) {
     if (!client?.user) return;
 
@@ -88,7 +92,7 @@ function applyClonePresence(client, botData) {
     };
 
     const actType = typeMap[botData.activityType] ?? ActivityType.Playing;
-    const actText = botData.activityText || `${botData.nickname}`;
+    const actText = botData.activityText || getBotDisplayName(botData, client);
 
     if (actType === ActivityType.Streaming) {
         client.user.setPresence({
@@ -122,6 +126,7 @@ async function syncCloneProfile(client, botData, guildId) {
     client.cloneConfig = botData;
 
     const targetGuildId = guildId || botData.guildId;
+    const displayName = getBotDisplayName(botData, client);
 
     const userPatch = {};
     if (botData.avatarDataUri) {
@@ -137,7 +142,9 @@ async function syncCloneProfile(client, botData, guildId) {
     }
 
     if (Object.keys(userPatch).length > 0) {
-        await client.rest.patch('/users/@me', { body: userPatch }).catch(() => {});
+        await client.rest.patch('/users/@me', { body: userPatch }).catch((err) => {
+            console.error(`[Sync Avatar/Banner Error - ${displayName}]:`, err.message);
+        });
     }
 
     if (typeof botData.bio === 'string') {
@@ -146,15 +153,17 @@ async function syncCloneProfile(client, botData, guildId) {
                 body: { description: botData.bio.slice(0, 400) }
             })
             .catch((err) => {
-                console.error(`[Sync Bio Error - ${botData.nickname}]:`, err.message);
+                console.error(`[Sync Bio Error - ${displayName}]:`, err.message);
             });
     }
 
-    if (targetGuildId && botData.nickname) {
+    if (targetGuildId) {
         const guild = client.guilds.cache.get(targetGuildId);
         if (guild) {
             const me = await guild.members.fetchMe().catch(() => null);
-            if (me) await me.setNickname(botData.nickname).catch(() => {});
+            if (me) {
+                await me.setNickname(botData.nickname || null).catch(() => {});
+            }
         }
     }
 
@@ -165,7 +174,7 @@ async function syncCloneProfile(client, botData, guildId) {
 async function deployCommandsToClone(botData, appId, mainClient, guildId = null) {
     if (!mainClient?.commands) return { success: false, count: 0, deployed: [] };
 
-    const botName = botData.nickname || 'Bot';
+    const botName = getBotDisplayName(botData);
     const targetGuildId = guildId || botData.guildId;
 
     // Jika belum diatur (undefined) atau berisi '__ALL__', deploy seluruh command (kecuali clone-bot)
@@ -311,7 +320,12 @@ function attachCloneAutoTransform(cloneClient, botData) {
                 return emojiMap[name] || match;
             });
 
-            const activeName = cloneClient.cloneConfig?.nickname || botData.nickname;
+            const activeName =
+                cloneClient.cloneConfig?.nickname ||
+                botData.nickname ||
+                cloneClient.user?.username ||
+                botData.username;
+
             if (activeName) {
                 transformed = transformed.replace(
                     /(https?:\/\/[^\s)]+)|NativeAuto/gi,
@@ -360,7 +374,8 @@ async function startCloneInstance(botData, mainClient, guildId = null) {
             GatewayIntentBits.Guilds,
             GatewayIntentBits.GuildMembers,
             GatewayIntentBits.GuildMessages,
-            GatewayIntentBits.MessageContent
+            GatewayIntentBits.MessageContent,
+            GatewayIntentBits.GuildVoiceStates
         ],
         partials: [Partials.Channel]
     });
@@ -372,7 +387,17 @@ async function startCloneInstance(botData, mainClient, guildId = null) {
     attachCloneAutoTransform(cloneClient, botData);
 
     cloneClient.once('clientReady', async () => {
-        console.log(`🤖 [Clone Active] ${cloneClient.user.tag} (${botData.nickname})`);
+        // Simpan username asli bot ke JSON jika belum ada atau berubah
+        const allClones = loadClones();
+        const idx = allClones.findIndex((b) => b.id === botData.id);
+        if (idx !== -1 && allClones[idx].username !== cloneClient.user.username) {
+            allClones[idx].username = cloneClient.user.username;
+            saveClones(allClones);
+        }
+        botData.username = cloneClient.user.username;
+
+        const displayName = getBotDisplayName(botData, cloneClient);
+        console.log(`🤖 [Clone Active] ${cloneClient.user.tag} (${displayName})`);
         await syncApplicationEmojis(mainClient, cloneClient);
         await syncCloneProfile(cloneClient, botData, effectiveGuildId);
         await deployCommandsToClone(botData, cloneClient.user.id, mainClient, effectiveGuildId);
@@ -387,16 +412,17 @@ async function startCloneInstance(botData, mainClient, guildId = null) {
     });
 
     cloneClient.on('error', (err) => {
-        console.error(`⚠️ [Clone Error - ${botData.nickname}]:`, err.message);
+        console.error(`⚠️ [Clone Error - ${getBotDisplayName(botData, cloneClient)}]:`, err.message);
     });
 
     cloneClient.on('shardDisconnect', () => {
-        console.warn(`🔄 [Clone Disconnect] ${botData.nickname} terputus, mencoba menyambung ulang dalam 10 detik...`);
+        const displayName = getBotDisplayName(botData, cloneClient);
+        console.warn(`🔄 [Clone Disconnect] ${displayName} terputus, mencoba menyambung ulang dalam 10 detik...`);
         setTimeout(async () => {
             const latestData = loadClones().find((b) => b.id === botData.id);
             if (latestData) {
                 await startCloneInstance(latestData, mainClient, effectiveGuildId).catch((e) => {
-                    console.error(`❌ Gagal reconnect ${latestData.nickname}:`, e.message);
+                    console.error(`❌ Gagal reconnect ${getBotDisplayName(latestData)}:`, e.message);
                 });
             }
         }, 10000);
@@ -421,7 +447,7 @@ async function bootAllClones(mainClient) {
         try {
             await startCloneInstance(botData, mainClient, botData.guildId || null);
         } catch (err) {
-            console.error(`❌ Gagal menyalakan bot kloningan "${botData.nickname}":`, err.message);
+            console.error(`❌ Gagal menyalakan bot kloningan "${getBotDisplayName(botData)}":`, err.message);
         }
     }
 }

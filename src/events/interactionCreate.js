@@ -42,6 +42,10 @@ function getMainClient(client) {
     return client.mainClient || client;
 }
 
+function getDisplayName(botData) {
+    return botData?.nickname || botData?.username || 'Cloned Bot';
+}
+
 // Normalisasi daftar command terpilih dari session memori
 function resolveSelectedCommands(sessionData, availableCommands) {
     if (!sessionData || sessionData.selectAll) {
@@ -193,7 +197,7 @@ async function handleInteraction(interaction, client) {
                         value:
                             '• Tekan tombol **Create a App** pada panel `/clone-bot setup`.\n' +
                             '• Pilih **Status Indikator** dan jenis **Status Activity**.\n' +
-                            '• Pilih **✅ Select All Commands** atau centang perintah tertentu, lalu klik tombol **✅ Save & Continue** untuk mengisi Token & Profil.'
+                            '• Pilih **✅ Select All Commands** atau centang perintah tertentu, lalu klik tombol **✅ Save & Continue** untuk mengisi Token, Nickname (opsional), & Profil.'
                     },
                     {
                         name: '3️⃣ Edit Pilihan Deploy Commands (🚀 Deploy Commands)',
@@ -204,7 +208,7 @@ async function handleInteraction(interaction, client) {
                     {
                         name: '4️⃣ Edit Profil, Refresh, & Set Avatar/Banner',
                         value:
-                            '• **✏️ Edit Bot:** Ubah indikator, aktivitas, nickname, bio, warna embed, maupun daftar perintah sekaligus.\n' +
+                            '• **✏️ Edit Bot:** Ubah indikator, aktivitas, nickname (opsional), bio, warna embed, maupun daftar perintah sekaligus.\n' +
                             '• **🔄 Refresh:** Menyegarkan status aktif/tidak aktif bot di server ini, menyambungkan ulang bot yang terputus, dan menerapkan ulang profil.\n' +
                             '• **`/clone-bot set`:** Unggah file **Avatar** atau **Banner** langsung dari perangkat.'
                     }
@@ -267,7 +271,7 @@ async function handleInteraction(interaction, client) {
                                 ? 'Semua perintah aktif'
                                 : `${b.deployedCommands.length} perintah dipilih`;
                         return new StringSelectMenuOptionBuilder()
-                            .setLabel(b.nickname)
+                            .setLabel(getDisplayName(b).slice(0, 100))
                             .setDescription(totalActive)
                             .setValue(b.id)
                             .setEmoji('🚀');
@@ -348,7 +352,7 @@ async function handleInteraction(interaction, client) {
                                 ? 'Activity: Kosong'
                                 : `${b.activityType}: ${b.activityText}`;
                         return new StringSelectMenuOptionBuilder()
-                            .setLabel(b.nickname)
+                            .setLabel(getDisplayName(b).slice(0, 100))
                             .setDescription(actDesc.slice(0, 100))
                             .setValue(b.id);
                     })
@@ -385,7 +389,7 @@ async function handleInteraction(interaction, client) {
                                 ? 'Activity: Kosong'
                                 : `Activity: ${b.activityType} - ${b.activityText}`;
                         return new StringSelectMenuOptionBuilder()
-                            .setLabel(b.nickname)
+                            .setLabel(getDisplayName(b).slice(0, 100))
                             .setDescription(actDesc.slice(0, 100))
                             .setValue(b.id)
                             .setEmoji('🗑️');
@@ -428,11 +432,11 @@ async function handleInteraction(interaction, client) {
 
             const nameInput = new TextInputBuilder()
                 .setCustomId('clone_nickname')
-                .setLabel('Nama Bot / Nickname (maks 32 karakter)')
-                .setPlaceholder('NativeAuto Clone 1')
+                .setLabel('Nickname Bot (Opsional, maks 32 karakter)')
+                .setPlaceholder('Kosongkan untuk memakai username Developer Portal')
                 .setMaxLength(32)
                 .setStyle(TextInputStyle.Short)
-                .setRequired(true);
+                .setRequired(false);
 
             const bioInput = new TextInputBuilder()
                 .setCustomId('clone_bio')
@@ -524,15 +528,16 @@ async function handleInteraction(interaction, client) {
 
             const modal = new ModalBuilder()
                 .setCustomId(`modal_clone_edit:${botId}:${chosenStatus}:${chosenActivity}`)
-                .setTitle(`Edit ${target.nickname}`.slice(0, 45));
+                .setTitle(`Edit ${getDisplayName(target)}`.slice(0, 45));
 
             const nameInput = new TextInputBuilder()
                 .setCustomId('edit_nickname')
-                .setLabel('Nickname Bot Baru (maks 32 karakter)')
-                .setValue(target.nickname)
+                .setLabel('Nickname Bot Baru (Opsional, maks 32)')
+                .setPlaceholder('Kosongkan untuk memakai username Developer Portal')
+                .setValue(target.nickname || '')
                 .setMaxLength(32)
                 .setStyle(TextInputStyle.Short)
-                .setRequired(true);
+                .setRequired(false);
 
             const bioInput = new TextInputBuilder()
                 .setCustomId('edit_bio')
@@ -623,6 +628,7 @@ async function handleInteraction(interaction, client) {
             allClones[idx].deployedCommands = finalSelection;
             saveClones(allClones);
 
+            const displayName = getDisplayName(allClones[idx]);
             const isAllSelected = finalSelection.includes('__ALL__');
             const statusSummary = isAllSelected
                 ? `• **✅ Select All Commands** (${allAvailable.length} perintah aktif)`
@@ -634,7 +640,7 @@ async function handleInteraction(interaction, client) {
             if (!activeClient || !activeClient.user) {
                 return interaction.editReply({
                     content:
-                        `⚠️ Pilihan command disimpan untuk **${allClones[idx].nickname}**, namun bot sedang offline. Tekan **🔄 Refresh** untuk menyalakannya.\n\n` +
+                        `⚠️ Pilihan command disimpan untuk **${displayName}**, namun bot sedang offline. Tekan **🔄 Refresh** untuk menyalakannya.\n\n` +
                         `${statusSummary}`,
                     components: []
                 });
@@ -650,14 +656,14 @@ async function handleInteraction(interaction, client) {
 
             if (!result.success) {
                 return interaction.editReply({
-                    content: `${config.emojis.error} Gagal menerapkan deploy commands untuk **${allClones[idx].nickname}**: \`${result.error}\``,
+                    content: `${config.emojis.error} Gagal menerapkan deploy commands untuk **${displayName}**: \`${result.error}\``,
                     components: []
                 });
             }
 
             return interaction.editReply({
                 content:
-                    `${config.emojis.success} **Deploy Commands Berhasil Diterapkan untuk ${allClones[idx].nickname}!**\n\n` +
+                    `${config.emojis.success} **Deploy Commands Berhasil Diterapkan untuk ${displayName}!**\n\n` +
                     `${statusSummary}`,
                 components: []
             });
@@ -829,7 +835,7 @@ async function handleInteraction(interaction, client) {
 
             return interaction.update({
                 content:
-                    `🚀 **Pilih Slash Commands untuk ${target.nickname} (${availableCommands.length} total perintah):**\n` +
+                    `🚀 **Pilih Slash Commands untuk ${getDisplayName(target)} (${availableCommands.length} total perintah):**\n` +
                     `• Biarkan **✅ Select All Commands** tercentang untuk semua perintah, atau pilih perintah tertentu lalu klik **✅ Save & Continue**.`,
                 components
             });
@@ -1040,7 +1046,7 @@ async function handleInteraction(interaction, client) {
 
             return interaction.update({
                 content:
-                    `🚀 **Langkah 3/4 Edit:** Sesuaikan **Slash Commands** untuk **${target.nickname}** (${availableCommands.length} total perintah):\n` +
+                    `🚀 **Langkah 3/4 Edit:** Sesuaikan **Slash Commands** untuk **${getDisplayName(target)}** (${availableCommands.length} total perintah):\n` +
                     '• Pilihan sebelumnya sudah otomatis tercentang. Ubah centang jika perlu, lalu klik **✅ Save & Continue**.',
                 components
             });
@@ -1095,7 +1101,7 @@ async function handleInteraction(interaction, client) {
             const remainingInGuild = updatedAll.filter((b) => b.guildId === interaction.guildId).length;
 
             return interaction.update({
-                content: `🗑️ Bot **${targetBot.nickname}** berhasil dihapus dan dimatikan. (Sisa di server ini: \`${remainingInGuild}/${MAX_CLONES} Bot\`)`,
+                content: `🗑️ Bot **${getDisplayName(targetBot)}** berhasil dihapus dan dimatikan. (Sisa di server ini: \`${remainingInGuild}/${MAX_CLONES} Bot\`)`,
                 components: []
             });
         }
@@ -1117,7 +1123,7 @@ async function handleInteraction(interaction, client) {
             client.pendingCloneSetup?.delete(interaction.user.id);
 
             const token = interaction.fields.getTextInputValue('clone_token').trim();
-            const nickname = interaction.fields.getTextInputValue('clone_nickname').trim();
+            const nickname = interaction.fields.getTextInputValue('clone_nickname').trim() || null;
             let accentColor = interaction.fields.getTextInputValue('clone_accent_color').trim() || '#7CECAB';
             if (!accentColor.startsWith('#')) accentColor = `#${accentColor}`;
 
@@ -1167,6 +1173,7 @@ async function handleInteraction(interaction, client) {
                 guildId: interaction.guildId,
                 token,
                 nickname,
+                username: '',
                 bio,
                 status: chosenStatus || 'online',
                 activityType: chosenActivity,
@@ -1179,7 +1186,8 @@ async function handleInteraction(interaction, client) {
             };
 
             try {
-                await startCloneInstance(newBot, mainClient, interaction.guildId);
+                const cloneClient = await startCloneInstance(newBot, mainClient, interaction.guildId);
+                newBot.username = cloneClient?.user?.username || '';
 
                 const allClones = loadClones();
                 allClones.push(newBot);
@@ -1203,10 +1211,14 @@ async function handleInteraction(interaction, client) {
                         ? '_Tidak ada perintah dipilih_'
                         : finalCommands.map((c) => `\`/${c}\``).join(', ');
 
+                const displayNick = newBot.nickname
+                    ? newBot.nickname
+                    : `${newBot.username || 'Default Username'} *(Default)*`;
+
                 return interaction.editReply({
                     content:
                         `${config.emojis.success} **Bot Kloningan Berhasil Dibuat & Aktif!**\n` +
-                        `• **Nickname:** ${newBot.nickname}\n` +
+                        `• **Nickname:** ${displayNick}\n` +
                         `• **Indikator:** ${statusTextMap[newBot.status] || '🟢 Online'}\n` +
                         `• **Commands Di-Deploy:** ${cmdSummary}\n` +
                         `• **Bio:** ${newBot.bio || '-'}\n` +
@@ -1230,7 +1242,7 @@ async function handleInteraction(interaction, client) {
             client.pendingCloneEditFinal?.delete(interaction.user.id);
             client.pendingCloneEdit?.delete(interaction.user.id);
 
-            const nickname = interaction.fields.getTextInputValue('edit_nickname').trim();
+            const nickname = interaction.fields.getTextInputValue('edit_nickname').trim() || null;
             const bio = interaction.fields.getTextInputValue('edit_bio').trim();
             let accentColor = interaction.fields.getTextInputValue('edit_accent_color').trim() || '#7CECAB';
             if (!accentColor.startsWith('#')) accentColor = `#${accentColor}`;
@@ -1275,9 +1287,13 @@ async function handleInteraction(interaction, client) {
                 ? selectedCommands
                 : allClones[idx].deployedCommands;
 
+            const activeClient = activeClones.get(botId);
+            const mainClient = getMainClient(client);
+
             allClones[idx] = {
                 ...allClones[idx],
                 nickname,
+                username: activeClient?.user?.username || allClones[idx].username || '',
                 bio,
                 status: chosenStatus || 'online',
                 activityType: chosenActivity,
@@ -1287,9 +1303,6 @@ async function handleInteraction(interaction, client) {
                 accentColor: accentColor.toUpperCase()
             };
             saveClones(allClones);
-
-            const activeClient = activeClones.get(botId);
-            const mainClient = getMainClient(client);
 
             if (activeClient && activeClient.user) {
                 activeClient.cloneConfig = allClones[idx];
@@ -1304,8 +1317,10 @@ async function handleInteraction(interaction, client) {
                 await startCloneInstance(allClones[idx], mainClient, interaction.guildId).catch(() => {});
             }
 
+            const displayName = getDisplayName(allClones[idx]);
+
             return interaction.editReply({
-                content: `${config.emojis.success} Profil, Indikator, Activity, dan pilihan **Deploy Commands** untuk **${nickname}** berhasil diperbarui & diterapkan! Tekan **🔄 Refresh** di panel untuk melihat pembaruan.`
+                content: `${config.emojis.success} Profil, Indikator, Activity, dan pilihan **Deploy Commands** untuk **${displayName}** berhasil diperbarui & diterapkan! Tekan **🔄 Refresh** di panel untuk melihat pembaruan.`
             });
         }
 
