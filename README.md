@@ -1,7 +1,7 @@
 <div align="center">
 
   <!-- Ganti URL gambar di bawah ini dengan link direct logo NativeAuto -->
-  <img src="https://github.com/user-attachments/assets/8d5497fd-5190-4775-b3a0-99007b62f186" alt="NativeAuto Logo" width="140" height="140" />
+  <img src="https://github.com/user-attachments/assets/50e582b3-de68-4fe1-aafb-58968893750d" alt="NativeAuto Logo" width="140" height="140" />
 
   <h1>NativeAuto Bot</h1>
 
